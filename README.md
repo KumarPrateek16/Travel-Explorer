@@ -1,0 +1,38 @@
+# Atlas.ly — Travel Explorer
+
+A static landing page for **Atlas.ly** (*"Wander first. Worry never."*), a calm travel-discovery concept built for browsing destinations without booking prompts or urgency.
+
+## Project Structure
+
+```text
+WDA - Travel Explorer/
+├── index.html         # Page markup and sections
+├── style.css          # Layout, responsive styles, and typography
+├── atlasly-logo.png   # Brand logo
+└── alpine-lake.png    # Hero background image
+```
+
+## Features & Sections
+
+- **Sticky Navigation Bar** — Brand mark, section links (`Explore`, `Why Atlas.ly`, `FAQ`), and primary CTA.
+- **Hero Section** — Full-bleed alpine lake backdrop with headline, intro copy, action links, and a featured location note (`Dolomites, Italy`).
+- **Explore Grid (`#explore`)** — Curated destination cards for Kyoto (Japan), Amalfi (Italy), and Marrakech (Morocco).
+- **Why Atlas.ly (`#features`)** — Overview of the site's no-pressure discovery principles.
+- **FAQ (`#faq`)** — Interactive `<details>` / `<summary>` accordion with common questions.
+- **Final CTA & Footer** — Closing call to action and footer navigation.
+
+## Typography & Styling
+
+- Styled with plain CSS in `style.css` using CSS custom properties (`--forest`, `--cream`, `--sand`, `--gold`, `--ink`, `--muted`).
+- Uses **Fraunces** for display headings and **Plus Jakarta Sans** for UI and body copy (loaded via Google Fonts).
+- Responsive layout breakpoints at `900px` and `620px`.
+
+## Running Locally
+
+Open `index.html` directly in any web browser, or serve the folder with a local static server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then visit `http://localhost:8000`.
