@@ -5,32 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Atlas.ly is a place to wander through countries, stories, and ideas—with no booking and no pressure."
+      content="Atlas.ly is a calm, booking-free way to discover beautiful places around the world."
     />
     <title>Atlas.ly — Wander first. Worry never.</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
   </head>
-  <body>
+  <body id="top">
     <header class="site-header">
       <a class="brand" href="#top" aria-label="Atlas.ly home">
-        <span class="brand-mark">
-          <img src="atlasly-logo.png" alt="" />
-        </span>
+        <span class="brand-mark"><img src="atlasly-logo.png" alt="" /></span>
         <span class="brand-copy">
           <strong>atlas.ly</strong>
           <small>Wander first. Worry never.</small>
         </span>
       </a>
-      <nav aria-label="Main navigation">
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation"
+      >
+        <span></span><span></span>
+      </button>
+
+      <nav id="primary-navigation" aria-label="Primary navigation">
         <a href="#explore">Explore</a>
         <a href="#features">Why Atlas.ly</a>
+        <a href="#stories">Stories</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <a class="header-cta" href="#explore">Start wandering</a>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-pressed="false">
+          <span class="theme-indicator" aria-hidden="true"></span>
+          <span class="theme-label">Dark</span>
+        </button>
+        <a class="header-cta" href="#explore">Start wandering</a>
+      </div>
     </header>
 
     <main>
-      <section class="hero" id="top">
+      <section class="hero" aria-labelledby="hero-title">
         <img
           class="hero-image"
           src="alpine-lake.png"
@@ -38,8 +55,8 @@
         />
         <div class="hero-shade"></div>
         <div class="hero-content">
-          <p class="eyebrow"><span></span> Look around. No strings attached.</p>
-          <h1>The world,<br /><em>from your couch.</em></h1>
+          <p class="eyebrow"><span></span>Look around. No strings attached.</p>
+          <h1 id="hero-title">The world,<br /><em>from your couch.</em></h1>
           <p class="hero-subtitle">
             Wander through places country by country, at your own pace.<br />
             We handle the inspiration, you keep the daydreams.
@@ -48,28 +65,46 @@
             <a class="button button-gold" href="#explore">Explore the world</a>
             <a class="text-link" href="#features">See how it works <span>→</span></a>
           </div>
+          <div class="hero-proof" aria-label="Atlas.ly at a glance">
+            <div><strong data-count="50" data-suffix="+">50+</strong><span>countries to explore</span></div>
+            <div><strong data-count="200" data-suffix="+">200+</strong><span>curated stories</span></div>
+            <div><strong data-count="0">0</strong><span>booking pressure</span></div>
+          </div>
         </div>
-        <div class="hero-note">
+        <div class="hero-note" aria-label="Featured escape">
           <span>Featured escape</span>
           <strong>Dolomites, Italy</strong>
           <small>46.5° N · 11.3° E</small>
         </div>
       </section>
 
-      <section class="explore section" id="explore">
+      <section class="section explore reveal" id="explore" aria-labelledby="explore-title">
         <div class="section-heading">
           <div>
             <p class="kicker">Pick a direction</p>
-            <h2>Where will your mind<br /><em>wander today?</em></h2>
+            <h2 id="explore-title">Where will your mind<br /><em>wander today?</em></h2>
           </div>
-          <p>
-            No checkout timers. No “only two rooms left.” Just beautiful
-            places and enough context to get wonderfully curious.
-          </p>
+          <div class="explore-intro">
+            <p>
+              No checkout timers. No “only two rooms left.” Just beautiful places and enough
+              context to get wonderfully curious.
+            </p>
+            <button class="surprise-button" type="button">
+              <span aria-hidden="true">✦</span> Surprise me
+            </button>
+          </div>
         </div>
 
-        <div class="place-grid">
-          <article class="place-card place-card-large">
+        <div class="destination-filters" aria-label="Filter destinations by region">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="asia" aria-pressed="false">Asia</button>
+          <button type="button" data-filter="europe" aria-pressed="false">Europe</button>
+          <button type="button" data-filter="africa" aria-pressed="false">Africa</button>
+          <button type="button" data-filter="north-america" aria-pressed="false">North America</button>
+        </div>
+
+        <div class="place-grid" tabindex="0" aria-label="Destinations. Scroll horizontally to explore.">
+          <article class="place-card place-card-large reveal" data-region="asia">
             <img
               src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=85"
               alt="A traditional street in Kyoto, Japan"
@@ -79,9 +114,13 @@
               <span>Asia · Culture</span>
               <h3>Kyoto, Japan</h3>
               <p>Quiet temples, old rituals, and a city that rewards slow steps.</p>
+              <button class="place-link" type="button" data-destination="kyoto">
+                Wander here <b>→</b>
+              </button>
             </div>
           </article>
-          <article class="place-card">
+
+          <article class="place-card reveal" data-region="europe">
             <img
               src="https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1200&q=85"
               alt="Clifftop towns along the Amalfi Coast"
@@ -90,132 +129,261 @@
             <div class="place-copy">
               <span>Europe · Coast</span>
               <h3>Amalfi, Italy</h3>
+              <button class="place-link" type="button" data-destination="amalfi">
+                Take a look <b>→</b>
+              </button>
             </div>
           </article>
-          <article class="place-card">
+
+          <article class="place-card reveal" data-region="asia">
             <img
-              src="https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1200&q=85"
-              alt="Warm architecture in Marrakech"
+              src="https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=85"
+              alt="The Taj Mahal reflected in its long garden pool"
             />
             <div class="place-overlay"></div>
             <div class="place-copy">
-              <span>Africa · Markets</span>
-              <h3>Marrakech, Morocco</h3>
+              <span>Asia · Heritage</span>
+              <h3>Taj Mahal, India</h3>
+              <button class="place-link" type="button" data-destination="taj-mahal">
+                Take a look <b>→</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="place-card reveal" data-region="europe">
+            <img
+              src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1200&q=85"
+              alt="A dramatic waterfall and green cliffs in Iceland"
+            />
+            <div class="place-overlay"></div>
+            <div class="place-copy">
+              <span>Europe · Wild North</span>
+              <h3>Reykjavík, Iceland</h3>
+              <button class="place-link" type="button" data-destination="reykjavik">
+                Take a look <b>→</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="place-card reveal" data-region="asia">
+            <img
+              src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=85"
+              alt="A lush tropical temple landscape in Ubud, Bali"
+            />
+            <div class="place-overlay"></div>
+            <div class="place-copy">
+              <span>Asia · Nature</span>
+              <h3>Ubud, Bali</h3>
+              <button class="place-link" type="button" data-destination="ubud">
+                Take a look <b>→</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="place-card reveal" data-region="africa">
+            <img
+              src="https://images.unsplash.com/photo-1580060839134-75a5edca2e99?auto=format&fit=crop&w=1200&q=85"
+              alt="Cape Town beneath Table Mountain"
+            />
+            <div class="place-overlay"></div>
+            <div class="place-copy">
+              <span>Africa · City & Sea</span>
+              <h3>Cape Town, South Africa</h3>
+              <button class="place-link" type="button" data-destination="cape-town">
+                Take a look <b>→</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="place-card reveal" data-region="north-america">
+            <img
+              src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85"
+              alt="Turquoise mountain lake in Banff National Park"
+            />
+            <div class="place-overlay"></div>
+            <div class="place-copy">
+              <span>North America · Mountains</span>
+              <h3>Banff, Canada</h3>
+              <button class="place-link" type="button" data-destination="banff">
+                Take a look <b>→</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="place-card reveal" data-region="europe">
+            <img
+              src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=1200&q=85"
+              alt="Colorful historic streets in Lisbon"
+            />
+            <div class="place-overlay"></div>
+            <div class="place-copy">
+              <span>Europe · City</span>
+              <h3>Lisbon, Portugal</h3>
+              <button class="place-link" type="button" data-destination="lisbon">
+                Take a look <b>→</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="place-card reveal" data-region="north-america">
+            <img
+              src="https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=1200&q=85"
+              alt="Colorful Mexican architecture beneath a bright sky"
+            />
+            <div class="place-overlay"></div>
+            <div class="place-copy">
+              <span>North America · Food & Craft</span>
+              <h3>Oaxaca, Mexico</h3>
+              <button class="place-link" type="button" data-destination="oaxaca">
+                Take a look <b>→</b>
+              </button>
             </div>
           </article>
         </div>
+        <div class="rail-controls" aria-label="Destination carousel controls">
+          <span>Scroll to wander</span>
+          <button class="rail-button rail-previous" type="button" aria-label="Previous destinations">←</button>
+          <button class="rail-button rail-next" type="button" aria-label="Next destinations">→</button>
+        </div>
       </section>
 
-      <section class="features" id="features">
+      <dialog class="destination-modal" id="destination-modal" aria-labelledby="modal-title">
+        <div class="modal-card">
+          <button class="modal-close" type="button" aria-label="Close destination details">×</button>
+          <div class="modal-image-wrap">
+            <img class="modal-image" src="" alt="" />
+            <span class="modal-coordinate"></span>
+          </div>
+          <div class="modal-content">
+            <p class="kicker modal-region"></p>
+            <h2 id="modal-title"></h2>
+            <p class="modal-description"></p>
+            <dl class="modal-facts">
+              <div>
+                <dt>Best for</dt>
+                <dd class="modal-best-for"></dd>
+              </div>
+              <div>
+                <dt>The mood</dt>
+                <dd class="modal-mood"></dd>
+              </div>
+              <div>
+                <dt>Don’t miss</dt>
+                <dd class="modal-highlight"></dd>
+              </div>
+            </dl>
+            <p class="modal-note">A little inspiration, never an itinerary.</p>
+          </div>
+        </div>
+      </dialog>
+
+      <section class="features" id="features" aria-labelledby="features-title">
         <div class="section feature-inner">
-          <div class="feature-intro">
+          <div class="feature-intro reveal">
             <p class="kicker light">Why Atlas.ly</p>
-            <h2>Travel inspiration<br /><em>without the itinerary.</em></h2>
-            <p>
-              Built for the joy of looking around—not the pressure of planning
-              the perfect trip.
-            </p>
+            <h2 id="features-title">Travel inspiration<br /><em>without the itinerary.</em></h2>
+            <p>Built for the joy of looking around—not the pressure of planning the perfect trip.</p>
           </div>
           <div class="feature-list">
-            <article>
+            <article class="reveal">
               <span class="feature-number">01</span>
               <div>
                 <h3>Country-by-country discovery</h3>
-                <p>
-                  Move across the map through culture, food, landscapes, and
-                  everyday local details.
-                </p>
+                <p>Move across the map through culture, food, landscapes, and everyday local details.</p>
               </div>
             </article>
-            <article>
+            <article class="reveal">
               <span class="feature-number">02</span>
               <div>
                 <h3>Curated, not crowded</h3>
-                <p>
-                  Thoughtful highlights make it easy to discover somewhere new
-                  without endless scrolling.
-                </p>
+                <p>Thoughtful highlights make it easy to discover somewhere new without endless scrolling.</p>
               </div>
             </article>
-            <article>
+            <article class="reveal">
               <span class="feature-number">03</span>
               <div>
                 <h3>Zero booking pressure</h3>
-                <p>
-                  No prices, countdowns, or sales prompts. Your curiosity sets
-                  the pace here.
-                </p>
+                <p>No prices, countdowns, or sales prompts. Your curiosity sets the pace here.</p>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="faq-wrap" id="faq">
+      <section class="section proof reveal" id="stories" aria-label="Explorer stories">
+        <div class="quote">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <blockquote>
+            Atlas.ly reminded me that exploring can be valuable even when a trip isn’t on the
+            calendar yet.
+          </blockquote>
+          <p><strong>Maya R.</strong> · Student and weekend daydreamer</p>
+        </div>
+        <div class="proof-numbers">
+          <div><strong data-count="4.9" data-decimals="1">4.9</strong><span>average explorer rating</span></div>
+          <div><strong data-count="12" data-suffix="k">12k</strong><span>monthly daydreamers</span></div>
+          <div><strong data-count="86" data-suffix="%">86%</strong><span>found somewhere new</span></div>
+        </div>
+      </section>
+
+      <section class="faq-wrap" id="faq" aria-labelledby="faq-title">
         <div class="section faq">
-          <div>
+          <div class="reveal">
             <p class="kicker">Good to know</p>
-            <h2>A few quick<br /><em>answers.</em></h2>
+            <h2 id="faq-title">A few quick<br /><em>answers.</em></h2>
             <p class="faq-intro">
-              Atlas.ly keeps travel discovery simple, calm, and open to
-              everyone.
+              Atlas.ly keeps travel discovery simple, calm, and open to everyone.
             </p>
           </div>
-          <div class="questions">
-            <details open>
+          <div class="faq-list reveal">
+            <details>
               <summary>Can I book trips through Atlas.ly?</summary>
               <p>
-                No. Atlas.ly is made purely for browsing and inspiration, so
-                there are no booking tools or sales pressure.
+                No. Atlas.ly is made purely for browsing and inspiration, so there are no booking
+                tools or sales pressure.
               </p>
             </details>
             <details>
               <summary>Is Atlas.ly free to explore?</summary>
-              <p>
-                Yes. You can browse destinations freely, at your own pace.
-              </p>
+              <p>Yes. You can browse destinations and stories freely, at your own pace.</p>
             </details>
             <details>
               <summary>How are places selected?</summary>
               <p>
-                We choose destinations for their culture, character, natural
-                beauty, and the stories they have to tell.
+                We choose destinations for their culture, character, natural beauty, and the
+                stories they have to tell.
               </p>
             </details>
           </div>
         </div>
       </section>
 
-      <section class="final-cta section">
-        <img
-          src="atlasly-logo.png"
-          alt="Atlas.ly globe and landmarks"
-          class="cta-logo"
-        />
+      <section class="section final-cta reveal" aria-labelledby="cta-title">
+        <img class="cta-logo" src="atlasly-logo.png" alt="Atlas.ly globe and landmarks" />
         <p class="kicker">The world can wait</p>
-        <h2>Start with a little <em>wonder.</em></h2>
-        <p>
-          Pick a place. Follow your curiosity. See where a few quiet minutes
-          can take you.
-        </p>
+        <h2 id="cta-title">Start with a little <em>wonder.</em></h2>
+        <p>Pick a place. Follow your curiosity. See where a few quiet minutes can take you.</p>
         <a class="button button-dark" href="#explore">Begin exploring</a>
       </section>
     </main>
 
     <footer>
-      <div class="footer-brand">
+      <a class="footer-brand" href="#top" aria-label="Back to the top">
         <img src="atlasly-logo.png" alt="" />
-        <div>
-          <strong>atlas.ly</strong>
-          <span>Wander first. Worry never.</span>
-        </div>
-      </div>
+        <div><strong>atlas.ly</strong><span>Wander first. Worry never.</span></div>
+      </a>
       <div class="footer-links">
         <a href="#explore">Explore</a>
         <a href="#features">About</a>
+        <a href="#stories">Stories</a>
         <a href="#faq">FAQ</a>
       </div>
       <p>College project · Made for curious minds.</p>
     </footer>
+
+    <button class="back-to-top" type="button" aria-label="Back to the top">
+      <span aria-hidden="true">↑</span>
+      <span>Top</span>
+    </button>
   </body>
 </html>
