@@ -95,6 +95,88 @@
           </div>
         </div>
 
+        <div class="explorer-panel reveal">
+          <form class="explorer-search" id="location-form" role="search">
+            <label class="sr-only" for="location-input">Search for a city, region, or country</label>
+            <input
+              id="location-input"
+              name="location"
+              type="search"
+              placeholder="Search any city, island, or country (e.g., Kyoto, Reykjavik, Banff)"
+              autocomplete="off"
+              required
+            />
+            <div class="explorer-buttons">
+              <button class="button button-gold" type="submit" id="search-btn">
+                Find place
+              </button>
+              <button class="button button-outline" type="button" id="explorer-surprise-btn">
+                Random place
+              </button>
+            </div>
+          </form>
+
+          <div class="quick-picks" aria-label="Suggested destinations">
+            <span>Try wandering to:</span>
+            <button type="button" class="pick-chip" data-place="Kyoto, Japan">Kyoto</button>
+            <button type="button" class="pick-chip" data-place="Reykjavik, Iceland">Reykjavik</button>
+            <button type="button" class="pick-chip" data-place="Santorini, Greece">Santorini</button>
+            <button type="button" class="pick-chip" data-place="Banff, Canada">Banff</button>
+            <button type="button" class="pick-chip" data-place="Lisbon, Portugal">Lisbon</button>
+          </div>
+
+          <p class="explorer-status" id="explorer-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <article class="destination-result reveal" id="destination-result" aria-live="polite">
+          <div class="result-media">
+            <img
+              id="result-image"
+              src="alpine-lake.png"
+              alt="Featured view of Dolomites, Italy"
+            />
+            <span class="result-credit" id="result-credit">Featured photo · Dolomites, Italy</span>
+            <div class="result-gallery" id="result-gallery" aria-label="More photos of this location"></div>
+          </div>
+
+          <div class="result-details">
+            <p class="kicker" id="result-region">Italy · Europe</p>
+            <h3 id="result-title">Dolomites, Italy</h3>
+
+            <div class="result-meta" id="result-meta">
+              <span class="meta-pill" id="result-coords">46.50° N · 11.30° E</span>
+              <span class="meta-pill" id="result-extra">Mountain range · Northern Italy</span>
+            </div>
+
+            <p class="result-summary" id="result-summary">
+              Search any destination above—or click one of the curated cards below—to
+              fetch its live coordinates, local overview, and photographs from around
+              the world.
+            </p>
+
+            <div class="result-links">
+              <a
+                class="text-link"
+                id="result-wiki-link"
+                href="https://en.wikipedia.org/wiki/Dolomites"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read more on Wikipedia <span>↗</span>
+              </a>
+              <a
+                class="text-link"
+                id="result-map-link"
+                href="https://www.openstreetmap.org/?mlat=46.5&mlon=11.3#map=10/46.5/11.3"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View on map <span>↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
         <div class="destination-filters" aria-label="Filter destinations by region">
           <button type="button" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-filter="asia" aria-pressed="false">Asia</button>
@@ -104,7 +186,7 @@
         </div>
 
         <div class="place-grid" tabindex="0" aria-label="Destinations. Scroll horizontally to explore.">
-          <article class="place-card place-card-large reveal" data-region="asia">
+          <article class="place-card place-card-large reveal" data-region="asia" data-place="Kyoto, Japan" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=85"
               alt="A traditional street in Kyoto, Japan"
@@ -120,7 +202,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="europe">
+          <article class="place-card reveal" data-region="europe" data-place="Amalfi, Italy" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1200&q=85"
               alt="Clifftop towns along the Amalfi Coast"
@@ -135,7 +217,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="asia">
+          <article class="place-card reveal" data-region="asia" data-place="Taj Mahal, India" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=85"
               alt="The Taj Mahal reflected in its long garden pool"
@@ -150,7 +232,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="europe">
+          <article class="place-card reveal" data-region="europe" data-place="Reykjavik, Iceland" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1200&q=85"
               alt="A dramatic waterfall and green cliffs in Iceland"
@@ -165,7 +247,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="asia">
+          <article class="place-card reveal" data-region="asia" data-place="Ubud, Bali" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=85"
               alt="A lush tropical temple landscape in Ubud, Bali"
@@ -180,7 +262,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="africa">
+          <article class="place-card reveal" data-region="africa" data-place="Cape Town, South Africa" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1580060839134-75a5edca2e99?auto=format&fit=crop&w=1200&q=85"
               alt="Cape Town beneath Table Mountain"
@@ -195,7 +277,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="north-america">
+          <article class="place-card reveal" data-region="north-america" data-place="Banff, Canada" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85"
               alt="Turquoise mountain lake in Banff National Park"
@@ -210,7 +292,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="europe">
+          <article class="place-card reveal" data-region="europe" data-place="Lisbon, Portugal" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=1200&q=85"
               alt="Colorful historic streets in Lisbon"
@@ -225,7 +307,7 @@
             </div>
           </article>
 
-          <article class="place-card reveal" data-region="north-america">
+          <article class="place-card reveal" data-region="north-america" data-place="Oaxaca, Mexico" tabindex="0">
             <img
               src="https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=1200&q=85"
               alt="Colorful Mexican architecture beneath a bright sky"
