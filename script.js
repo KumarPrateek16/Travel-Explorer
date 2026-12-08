@@ -1,3 +1,5 @@
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 if ("scrollRestoration" in history) {
   history.scrollRestoration = "manual";
 }
@@ -305,7 +307,6 @@ function scrollDestinations(direction) {
 }
 
 document.querySelector(".rail-previous")?.addEventListener("click", () => scrollDestinations(-1));
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelector(".rail-next")?.addEventListener("click", () => scrollDestinations(1));
 
 const statistics = document.querySelectorAll("[data-count]");
@@ -387,4 +388,497 @@ if (prefersReducedMotion || !("IntersectionObserver" in window)) {
   );
 
   revealItems.forEach((item) => observer.observe(item));
+}
+
+// live location + image explorer (uses Open-Meteo, Nominatim, Wikipedia, Wikimedia)
+
+const SURPRISE_EXPLORER_PLACES = [
+  "Kyoto, Japan",
+  "Amalfi, Italy",
+  "Taj Mahal, India",
+  "Reykjavik, Iceland",
+  "Ubud, Bali",
+  "Cape Town, South Africa",
+  "Banff, Canada",
+  "Lisbon, Portugal",
+  "Oaxaca, Mexico",
+  "Santorini, Greece",
+  "Hallstatt, Austria",
+];
+
+const FALLBACK_IMAGE = "alpine-lake.png";
+
+// keep track of latest search so slow replies dont overwrite newer ones
+let activeRequestId = 0;
+
+// turn decimal lat/lon into readable coordiantes
+function formatCoordinates(latitude, longitude) {
+  if (typeof latitude !== "number" || typeof longitude !== "number") {
+    return "Coordinates unavailable";
+  }
+
+  const latDir = latitude >= 0 ? "N" : "S";
+  const lonDir = longitude >= 0 ? "E" : "W";
+
+  return `${Math.abs(latitude).toFixed(2)}° ${latDir} · ${Math.abs(longitude).toFixed(2)}° ${lonDir}`;
+}
+
+// strip html tags from wikimedia author strings
+function stripHtmlTags(rawText) {
+  if (!rawText) return "";
+
+  return rawText
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// simple fetch wrapper
+async function fetchJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status})`);
+  }
+  return response.json();
+}
+
+// split "Amalfi, Italy" so we can match the right country seperate from city name
+function parseSearchQuery(rawQuery) {
+  const parts = rawQuery
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  return {
+    fullQuery: rawQuery.trim(),
+    placeName: parts[0] || rawQuery.trim(),
+    regionHint: parts.slice(1).join(" ").toLowerCase(),
+  };
+}
+
+// get location coords/region from Open-Meteo, or Nominatim as backup
+async function fetchLocationDetails(rawQuery) {
+  const { fullQuery, placeName, regionHint } = parseSearchQuery(rawQuery);
+
+  const openMeteoUrl =
+    `https://geocoding-api.open-meteo.com/v1/search` +
+    `?name=${encodeURIComponent(placeName)}&count=5&language=en&format=json`;
+
+  const geoData = await fetchJson(openMeteoUrl);
+
+  if (Array.isArray(geoData.results) && geoData.results.length > 0) {
+    const matchedPlace =
+      (regionHint &&
+        geoData.results.find((item) => {
+          const combined = `${item.country || ""} ${item.admin1 || ""}`.toLowerCase();
+          return combined.includes(regionHint);
+        })) ||
+      geoData.results[0];
+
+    const regionParts = [matchedPlace.admin1, matchedPlace.country].filter(Boolean);
+    const extraParts = [];
+
+    if (typeof matchedPlace.elevation === "number") {
+      extraParts.push(`Elevation ${Math.round(matchedPlace.elevation)} m`);
+    }
+    if (matchedPlace.timezone) {
+      extraParts.push(matchedPlace.timezone.replace(/_/g, " "));
+    }
+
+    return {
+      name: matchedPlace.name,
+      country: matchedPlace.country || "",
+      regionLabel: regionParts.join(" · ") || "World Destination",
+      displayTitle: matchedPlace.country
+        ? `${matchedPlace.name}, ${matchedPlace.country}`
+        : matchedPlace.name,
+      latitude: matchedPlace.latitude,
+      longitude: matchedPlace.longitude,
+      extraInfo: extraParts.join(" · ") || "Explore at your own pace",
+    };
+  }
+
+  // backup lookup for landmarks like Taj Mahal or Dolomites
+  const nominatimUrl =
+    `https://nominatim.openstreetmap.org/search` +
+    `?q=${encodeURIComponent(fullQuery)}&format=jsonv2&limit=1&addressdetails=1&accept-language=en`;
+
+  const osmResults = await fetchJson(nominatimUrl);
+
+  if (Array.isArray(osmResults) && osmResults.length > 0) {
+    const place = osmResults[0];
+    const address = place.address || {};
+    const shortName = place.name || fullQuery.split(",")[0].trim();
+    const country = address.country || "";
+    const stateOrRegion = address.state || address.region || "";
+
+    return {
+      name: shortName,
+      country,
+      regionLabel: [stateOrRegion, country].filter(Boolean).join(" · ") || "World Destination",
+      displayTitle: country && shortName !== country ? `${shortName}, ${country}` : shortName,
+      latitude: Number(place.lat),
+      longitude: Number(place.lon),
+      extraInfo: place.type ? `Place type · ${place.type.replace(/_/g, " ")}` : "Landmark",
+    };
+  }
+
+  return null;
+}
+
+// grab short summary + main photo from wikipedia
+async function fetchPlaceStory(searchTerm) {
+  const searchUrl =
+    `https://en.wikipedia.org/w/api.php` +
+    `?action=query&list=search&srsearch=${encodeURIComponent(searchTerm)}` +
+    `&srlimit=1&format=json&origin=*`;
+
+  const searchData = await fetchJson(searchUrl);
+  const topHit = searchData?.query?.search?.[0];
+
+  if (!topHit) return null;
+
+  const summaryUrl =
+    `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topHit.title)}`;
+
+  const summaryData = await fetchJson(summaryUrl);
+  const leadImageUrl =
+    summaryData.originalimage?.source || summaryData.thumbnail?.source || null;
+
+  return {
+    title: summaryData.title || topHit.title,
+    summary: summaryData.extract || "",
+    imageUrl: leadImageUrl,
+    pageUrl:
+      summaryData.content_urls?.desktop?.page ||
+      `https://en.wikipedia.org/wiki/${encodeURIComponent(topHit.title)}`,
+  };
+}
+
+// filter out maps, flags and svg icons
+function isUsableLocationPhoto(page) {
+  const info = page?.imageinfo?.[0];
+  if (!info || !info.url) return false;
+
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedTypes.includes(info.mime)) return false;
+
+  const titleLower = (page.title || "").toLowerCase();
+  const skipWords = ["map", "flag", "coat_of_arms", "coat of arms", "logo", "locator", "seal"];
+  return !skipWords.some((word) => titleLower.includes(word));
+}
+
+// fetch up to 4 photos from wikimedia commons
+async function fetchLocationPhotos(placeLabel) {
+  const photos = [];
+  const seenUrls = new Set();
+
+  try {
+    const commonsUrl =
+      `https://commons.wikimedia.org/w/api.php` +
+      `?action=query&generator=search&gsrnamespace=6` +
+      `&gsrsearch=${encodeURIComponent(placeLabel)}` +
+      `&gsrlimit=10&prop=imageinfo&iiprop=url|mime|extmetadata` +
+      `&iiurlwidth=1200&format=json&origin=*`;
+
+    const commonsData = await fetchJson(commonsUrl);
+    const pages = Object.values(commonsData?.query?.pages || {});
+
+    for (const page of pages) {
+      if (photos.length >= 4) break;
+      if (!isUsableLocationPhoto(page)) continue;
+
+      const info = page.imageinfo[0];
+      const photoUrl = info.thumburl || info.url;
+      if (!photoUrl || seenUrls.has(photoUrl)) continue;
+
+      const artist = stripHtmlTags(info.extmetadata?.Artist?.value);
+      const cleanTitle = (page.title || "")
+        .replace(/^File:/i, "")
+        .replace(/\.[^.]+$/, "")
+        .replace(/_/g, " ");
+
+      photos.push({
+        url: photoUrl,
+        alt: cleanTitle ? `${cleanTitle} (${placeLabel})` : `View of ${placeLabel}`,
+        credit: artist ? `Photo via Wikimedia · ${artist}` : `Photo via Wikimedia · ${placeLabel}`,
+      });
+      seenUrls.add(photoUrl);
+    }
+  } catch (error) {
+    console.warn("Wikimedia photo search unavailable:", error);
+  }
+
+  return photos;
+}
+
+// combine wiki main photo + commons photos, or use local image if none found
+function buildPhotoGallery(placeLabel, leadImageUrl, commonsPhotos) {
+  const photos = [];
+  const seen = new Set();
+
+  if (leadImageUrl) {
+    photos.push({
+      url: leadImageUrl,
+      alt: `View of ${placeLabel}`,
+      credit: `Wikipedia featured photo · ${placeLabel}`,
+    });
+    seen.add(leadImageUrl);
+  }
+
+  for (const photo of commonsPhotos) {
+    if (photos.length >= 4) break;
+    if (!seen.has(photo.url)) {
+      photos.push(photo);
+      seen.add(photo.url);
+    }
+  }
+
+  if (photos.length === 0) {
+    photos.push({
+      url: FALLBACK_IMAGE,
+      alt: `Scenic fallback view for ${placeLabel}`,
+      credit: `Local fallback view · ${placeLabel}`,
+    });
+  }
+
+  return photos;
+}
+
+function setFeaturedPhoto(elements, photo) {
+  elements.image.onerror = () => {
+    elements.image.onerror = null;
+    elements.image.src = FALLBACK_IMAGE;
+    elements.credit.textContent = "Fallback view · Image could not be loaded";
+  };
+
+  elements.image.src = photo.url;
+  elements.image.alt = photo.alt;
+  elements.credit.textContent = photo.credit;
+}
+
+function highlightActiveThumbnail(galleryElement, activeIndex) {
+  const allThumbs = galleryElement.querySelectorAll(".result-thumb");
+  allThumbs.forEach((btn, index) => {
+    btn.classList.toggle("is-active", index === activeIndex);
+  });
+}
+
+function renderGalleryThumbnails(elements, photos, onSelectPhoto) {
+  elements.gallery.innerHTML = "";
+  if (photos.length <= 1) return;
+
+  photos.forEach((photo, index) => {
+    const thumbButton = document.createElement("button");
+    thumbButton.type = "button";
+    thumbButton.className = index === 0 ? "result-thumb is-active" : "result-thumb";
+    thumbButton.setAttribute("aria-label", `Show photo ${index + 1} of ${photos.length}`);
+
+    const thumbImg = document.createElement("img");
+    thumbImg.src = photo.url;
+    thumbImg.alt = photo.alt;
+    thumbImg.loading = "lazy";
+
+    thumbButton.appendChild(thumbImg);
+    thumbButton.addEventListener("click", () => onSelectPhoto(index));
+
+    elements.gallery.appendChild(thumbButton);
+  });
+}
+
+function renderDestination(elements, location, story, photos, onSelectPhoto) {
+  elements.region.textContent = location.regionLabel;
+  elements.title.textContent = location.displayTitle;
+  elements.coords.textContent = formatCoordinates(location.latitude, location.longitude);
+  elements.extra.textContent = location.extraInfo;
+
+  elements.summary.textContent =
+    story?.summary ||
+    `${location.displayTitle} is waiting to be explored. Follow the map or Wikipedia link below to dive deeper into its history and landscapes.`;
+
+  elements.wikiLink.href =
+    story?.pageUrl ||
+    `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(location.displayTitle)}`;
+
+  elements.mapLink.href =
+    `https://www.openstreetmap.org/?mlat=${location.latitude}&mlon=${location.longitude}` +
+    `#map=11/${location.latitude}/${location.longitude}`;
+
+  setFeaturedPhoto(elements, photos[0]);
+  renderGalleryThumbnails(elements, photos, onSelectPhoto);
+}
+
+function setExplorerStatus(elements, message, isError = false) {
+  elements.status.textContent = message;
+  elements.status.classList.toggle("is-error", isError);
+}
+
+function setLoadingState(elements, isLoading) {
+  elements.resultCard.classList.toggle("is-loading", isLoading);
+  elements.searchBtn.disabled = isLoading;
+  elements.surpriseBtn.disabled = isLoading;
+}
+
+function updateActiveChip(chips, query) {
+  const normalized = query.trim().toLowerCase();
+  chips.forEach((chip) => {
+    const chipPlace = (chip.dataset.place || "").toLowerCase();
+    const isMatch =
+      chipPlace === normalized || chip.textContent.trim().toLowerCase() === normalized;
+    chip.classList.toggle("is-active", isMatch);
+  });
+}
+
+function initLiveExplorer() {
+  const form = document.getElementById("location-form");
+  const input = document.getElementById("location-input");
+  if (!form || !input) return;
+
+  const elements = {
+    form,
+    input,
+    searchBtn: document.getElementById("search-btn"),
+    surpriseBtn: document.getElementById("explorer-surprise-btn"),
+    status: document.getElementById("explorer-status"),
+    resultCard: document.getElementById("destination-result"),
+    image: document.getElementById("result-image"),
+    credit: document.getElementById("result-credit"),
+    gallery: document.getElementById("result-gallery"),
+    region: document.getElementById("result-region"),
+    title: document.getElementById("result-title"),
+    coords: document.getElementById("result-coords"),
+    extra: document.getElementById("result-extra"),
+    summary: document.getElementById("result-summary"),
+    wikiLink: document.getElementById("result-wiki-link"),
+    mapLink: document.getElementById("result-map-link"),
+  };
+
+  let currentPhotos = [
+    {
+      url: elements.image.getAttribute("src") || FALLBACK_IMAGE,
+      alt: elements.image.alt || "Featured destination photo",
+      credit: elements.credit.textContent || "Featured photo",
+    },
+  ];
+
+  function selectGalleryPhoto(index) {
+    if (index < 0 || index >= currentPhotos.length) return;
+    setFeaturedPhoto(elements, currentPhotos[index]);
+    highlightActiveThumbnail(elements.gallery, index);
+  }
+
+  const quickChips = document.querySelectorAll(".pick-chip");
+  const placeCards = document.querySelectorAll(".place-card[data-place]");
+
+  async function explorePlace(query, shouldScroll = false) {
+    const cleanQuery = query.trim();
+    if (!cleanQuery) {
+      setExplorerStatus(elements, "Please enter a city, island, or country name.", true);
+      return;
+    }
+
+    const requestId = ++activeRequestId;
+    updateActiveChip(quickChips, cleanQuery);
+    setLoadingState(elements, true);
+    setExplorerStatus(elements, `Finding "${cleanQuery}" and gathering location photos...`);
+
+    try {
+      const location = await fetchLocationDetails(cleanQuery);
+      if (requestId !== activeRequestId) return;
+
+      if (!location) {
+        setExplorerStatus(
+          elements,
+          `We couldn't find "${cleanQuery}". Try a city or landmark like "Kyoto" or "Reykjavik".`,
+          true,
+        );
+        return;
+      }
+
+      const [story, commonsPhotos] = await Promise.all([
+        fetchPlaceStory(location.displayTitle).catch(() => null),
+        fetchLocationPhotos(location.displayTitle),
+      ]);
+
+      if (requestId !== activeRequestId) return;
+
+      currentPhotos = buildPhotoGallery(location.displayTitle, story?.imageUrl, commonsPhotos);
+      renderDestination(elements, location, story, currentPhotos, selectGalleryPhoto);
+      setExplorerStatus(elements, `Showing live location details and photos for ${location.displayTitle}.`);
+
+      if (shouldScroll) {
+        elements.resultCard.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "nearest",
+        });
+      }
+    } catch (error) {
+      if (requestId !== activeRequestId) return;
+      console.error("Explorer error:", error);
+      setExplorerStatus(
+        elements,
+        "Unable to reach the location API right now. Please check your connection and try again.",
+        true,
+      );
+    } finally {
+      if (requestId === activeRequestId) {
+        setLoadingState(elements, false);
+      }
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    explorePlace(input.value);
+  });
+
+  elements.surpriseBtn.addEventListener("click", () => {
+    const currentTitle = elements.title.textContent.toLowerCase();
+    const candidates = SURPRISE_EXPLORER_PLACES.filter(
+      (place) => place.toLowerCase() !== currentTitle,
+    );
+    const randomPlace = candidates[Math.floor(Math.random() * candidates.length)];
+
+    input.value = randomPlace;
+    explorePlace(randomPlace);
+  });
+
+  quickChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const place = chip.dataset.place || chip.textContent;
+      input.value = place;
+      explorePlace(place);
+    });
+  });
+
+  placeCards.forEach((card) => {
+    const triggerCard = () => {
+      const place = card.dataset.place;
+      if (!place) return;
+      input.value = place;
+      explorePlace(place, true);
+    };
+
+    card.addEventListener("click", (event) => {
+      // Preserve the card's modal button ("Wander here →" / "Take a look →")
+      if (event.target instanceof Element && event.target.closest(".place-link")) {
+        return;
+      }
+      triggerCard();
+    });
+
+    card.addEventListener("keydown", (event) => {
+      if (event.target !== card) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        triggerCard();
+      }
+    });
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initLiveExplorer);
+} else {
+  initLiveExplorer();
 }
