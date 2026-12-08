@@ -130,11 +130,19 @@
 
         <article class="destination-result reveal" id="destination-result" aria-live="polite">
           <div class="result-media">
-            <img
-              id="result-image"
-              src="alpine-lake.png"
-              alt="Featured view of Dolomites, Italy"
-            />
+            <button
+              type="button"
+              class="result-image-trigger"
+              id="result-image-trigger"
+              aria-label="Open full-size photo viewer"
+            >
+              <img
+                id="result-image"
+                src="alpine-lake.png"
+                alt="Featured view of Dolomites, Italy"
+              />
+              <span class="result-expand-badge" aria-hidden="true">Click to zoom &amp; browse</span>
+            </button>
             <span class="result-credit" id="result-credit">Featured photo · Dolomites, Italy</span>
             <div class="result-gallery" id="result-gallery" aria-label="More photos of this location"></div>
           </div>
@@ -467,5 +475,59 @@
       <span aria-hidden="true">↑</span>
       <span>Top</span>
     </button>
+
+    <div
+      class="lightbox"
+      id="photo-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-caption"
+      hidden
+    >
+      <div class="lightbox-topbar">
+        <span class="lightbox-counter" id="lightbox-counter">1 / 1</span>
+        <div class="lightbox-controls" role="group" aria-label="Zoom controls">
+          <button type="button" class="lightbox-btn" id="lightbox-zoom-out" aria-label="Zoom out">
+            −
+          </button>
+          <span class="lightbox-zoom-label" id="lightbox-zoom-level">100%</span>
+          <button type="button" class="lightbox-btn" id="lightbox-zoom-in" aria-label="Zoom in">
+            +
+          </button>
+          <button type="button" class="lightbox-btn lightbox-reset" id="lightbox-zoom-reset">
+            Reset
+          </button>
+        </div>
+        <button type="button" class="lightbox-btn lightbox-close" id="lightbox-close" aria-label="Close photo viewer">
+          ×
+        </button>
+      </div>
+
+      <div class="lightbox-stage">
+        <button
+          type="button"
+          class="lightbox-nav lightbox-prev"
+          id="lightbox-prev"
+          aria-label="Previous photo"
+        >
+          ‹
+        </button>
+
+        <div class="lightbox-viewport" id="lightbox-viewport">
+          <img id="lightbox-image" src="" alt="" draggable="false" />
+        </div>
+
+        <button
+          type="button"
+          class="lightbox-nav lightbox-next"
+          id="lightbox-next"
+          aria-label="Next photo"
+        >
+          ›
+        </button>
+      </div>
+
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
   </body>
 </html>

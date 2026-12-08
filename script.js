@@ -729,6 +729,194 @@ function updateActiveChip(chips, query) {
   });
 }
 
+// keep zoom between 1x and 3x
+function clampZoomLevel(zoomValue, minZoom = 1, maxZoom = 3) {
+  return Math.min(maxZoom, Math.max(minZoom, Number(zoomValue.toFixed(2))));
+}
+
+// handles the popup viewer (left/right arrows, zoom in/out, drag when zoomed)
+function createPhotoLightbox(lightboxElements, onPhotoChange) {
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 3;
+  const ZOOM_STEP = 0.25;
+
+  let photos = [];
+  let currentIndex = 0;
+  let zoom = MIN_ZOOM;
+  let panX = 0;
+  let panY = 0;
+  let isDragging = false;
+  let didDragMove = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let returnFocusTo = null;
+
+  function applyTransform() {
+    if (zoom <= MIN_ZOOM) {
+      panX = 0;
+      panY = 0;
+    }
+
+    lightboxElements.image.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    lightboxElements.zoomLevel.textContent = `${Math.round(zoom * 100)}%`;
+    lightboxElements.zoomOutBtn.disabled = zoom <= MIN_ZOOM;
+    lightboxElements.zoomInBtn.disabled = zoom >= MAX_ZOOM;
+    lightboxElements.resetBtn.disabled = zoom <= MIN_ZOOM && panX === 0 && panY === 0;
+    lightboxElements.viewport.classList.toggle("is-zoomed", zoom > MIN_ZOOM);
+  }
+
+  function resetZoom() {
+    zoom = MIN_ZOOM;
+    panX = 0;
+    panY = 0;
+    applyTransform();
+  }
+
+  function setZoom(nextZoom) {
+    zoom = clampZoomLevel(nextZoom, MIN_ZOOM, MAX_ZOOM);
+    applyTransform();
+  }
+
+  function showPhotoAt(index) {
+    if (photos.length === 0) return;
+
+    currentIndex = ((index % photos.length) + photos.length) % photos.length;
+    const activePhoto = photos[currentIndex];
+
+    lightboxElements.image.onerror = () => {
+      lightboxElements.image.onerror = null;
+      lightboxElements.image.src = FALLBACK_IMAGE;
+      lightboxElements.caption.textContent = "Fallback view · Image could not be loaded";
+    };
+
+    lightboxElements.image.src = activePhoto.url;
+    lightboxElements.image.alt = activePhoto.alt;
+    lightboxElements.caption.textContent = activePhoto.credit || activePhoto.alt;
+    lightboxElements.counter.textContent = `${currentIndex + 1} / ${photos.length}`;
+
+    const hasMultiple = photos.length > 1;
+    lightboxElements.prevBtn.hidden = !hasMultiple;
+    lightboxElements.nextBtn.hidden = !hasMultiple;
+
+    resetZoom();
+
+    if (typeof onPhotoChange === "function") {
+      onPhotoChange(currentIndex);
+    }
+  }
+
+  function open(index = currentIndex, triggerElement = null) {
+    if (photos.length === 0) return;
+
+    returnFocusTo = triggerElement;
+    showPhotoAt(index);
+    lightboxElements.root.hidden = false;
+    document.body.style.overflow = "hidden";
+    lightboxElements.closeBtn.focus();
+  }
+
+  function close() {
+    if (lightboxElements.root.hidden) return;
+
+    lightboxElements.root.hidden = true;
+    document.body.style.overflow = "";
+    resetZoom();
+
+    if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+      returnFocusTo.focus();
+    }
+  }
+
+  function setPhotos(nextPhotos, startIndex = 0) {
+    photos = Array.isArray(nextPhotos) ? nextPhotos : [];
+    currentIndex = startIndex;
+  }
+
+  lightboxElements.closeBtn.addEventListener("click", close);
+  lightboxElements.prevBtn.addEventListener("click", () => showPhotoAt(currentIndex - 1));
+  lightboxElements.nextBtn.addEventListener("click", () => showPhotoAt(currentIndex + 1));
+  lightboxElements.zoomInBtn.addEventListener("click", () => setZoom(zoom + ZOOM_STEP));
+  lightboxElements.zoomOutBtn.addEventListener("click", () => setZoom(zoom - ZOOM_STEP));
+  lightboxElements.resetBtn.addEventListener("click", resetZoom);
+
+  // double click to quickly toggle zoom
+  lightboxElements.image.addEventListener("dblclick", () => {
+    setZoom(zoom > MIN_ZOOM ? MIN_ZOOM : 2);
+  });
+
+  // scroll wheel zoom
+  lightboxElements.viewport.addEventListener(
+    "wheel",
+    (event) => {
+      if (lightboxElements.root.hidden) return;
+      event.preventDefault();
+      const delta = event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
+      setZoom(zoom + delta);
+    },
+    { passive: false },
+  );
+
+  // drag around when zoomed in
+  lightboxElements.viewport.addEventListener("pointerdown", (event) => {
+    if (zoom <= MIN_ZOOM) return;
+    isDragging = true;
+    didDragMove = false;
+    dragStartX = event.clientX - panX;
+    dragStartY = event.clientY - panY;
+    lightboxElements.viewport.classList.add("is-dragging");
+    lightboxElements.viewport.setPointerCapture(event.pointerId);
+  });
+
+  lightboxElements.viewport.addEventListener("pointermove", (event) => {
+    if (!isDragging) return;
+    didDragMove = true;
+    panX = event.clientX - dragStartX;
+    panY = event.clientY - dragStartY;
+    applyTransform();
+  });
+
+  function stopDragging() {
+    if (!isDragging) return;
+    isDragging = false;
+    lightboxElements.viewport.classList.remove("is-dragging");
+  }
+
+  lightboxElements.viewport.addEventListener("pointerup", stopDragging);
+  lightboxElements.viewport.addEventListener("pointercancel", stopDragging);
+
+  // close when clicking dark area outside image
+  lightboxElements.root.addEventListener("click", (event) => {
+    if (didDragMove) {
+      didDragMove = false;
+      return;
+    }
+    if (event.target === lightboxElements.root || event.target === lightboxElements.viewport) {
+      close();
+    }
+  });
+
+  // keyboard controls while popup is open
+  document.addEventListener("keydown", (event) => {
+    if (lightboxElements.root.hidden) return;
+
+    if (event.key === "Escape") {
+      close();
+    } else if (event.key === "ArrowLeft" && photos.length > 1) {
+      showPhotoAt(currentIndex - 1);
+    } else if (event.key === "ArrowRight" && photos.length > 1) {
+      showPhotoAt(currentIndex + 1);
+    } else if (event.key === "+" || event.key === "=") {
+      setZoom(zoom + ZOOM_STEP);
+    } else if (event.key === "-" || event.key === "_") {
+      setZoom(zoom - ZOOM_STEP);
+    } else if (event.key === "0") {
+      resetZoom();
+    }
+  });
+
+  return { open, close, setPhotos, showPhotoAt };
+}
+
 function initLiveExplorer() {
   const form = document.getElementById("location-form");
   const input = document.getElementById("location-input");
@@ -741,6 +929,7 @@ function initLiveExplorer() {
     surpriseBtn: document.getElementById("explorer-surprise-btn"),
     status: document.getElementById("explorer-status"),
     resultCard: document.getElementById("destination-result"),
+    imageTrigger: document.getElementById("result-image-trigger"),
     image: document.getElementById("result-image"),
     credit: document.getElementById("result-credit"),
     gallery: document.getElementById("result-gallery"),
@@ -753,6 +942,21 @@ function initLiveExplorer() {
     mapLink: document.getElementById("result-map-link"),
   };
 
+  const lightboxElements = {
+    root: document.getElementById("photo-lightbox"),
+    viewport: document.getElementById("lightbox-viewport"),
+    image: document.getElementById("lightbox-image"),
+    caption: document.getElementById("lightbox-caption"),
+    counter: document.getElementById("lightbox-counter"),
+    zoomLevel: document.getElementById("lightbox-zoom-level"),
+    zoomInBtn: document.getElementById("lightbox-zoom-in"),
+    zoomOutBtn: document.getElementById("lightbox-zoom-out"),
+    resetBtn: document.getElementById("lightbox-zoom-reset"),
+    closeBtn: document.getElementById("lightbox-close"),
+    prevBtn: document.getElementById("lightbox-prev"),
+    nextBtn: document.getElementById("lightbox-next"),
+  };
+
   let currentPhotos = [
     {
       url: elements.image.getAttribute("src") || FALLBACK_IMAGE,
@@ -760,11 +964,29 @@ function initLiveExplorer() {
       credit: elements.credit.textContent || "Featured photo",
     },
   ];
+  let activePhotoIndex = 0;
 
   function selectGalleryPhoto(index) {
     if (index < 0 || index >= currentPhotos.length) return;
+    activePhotoIndex = index;
     setFeaturedPhoto(elements, currentPhotos[index]);
     highlightActiveThumbnail(elements.gallery, index);
+  }
+
+  const lightbox = lightboxElements.root
+    ? createPhotoLightbox(lightboxElements, (newIndex) => {
+        selectGalleryPhoto(newIndex);
+      })
+    : null;
+
+  if (lightbox) {
+    lightbox.setPhotos(currentPhotos, activePhotoIndex);
+  }
+
+  if (elements.imageTrigger && lightbox) {
+    elements.imageTrigger.addEventListener("click", () => {
+      lightbox.open(activePhotoIndex, elements.imageTrigger);
+    });
   }
 
   const quickChips = document.querySelectorAll(".pick-chip");
@@ -803,6 +1025,12 @@ function initLiveExplorer() {
       if (requestId !== activeRequestId) return;
 
       currentPhotos = buildPhotoGallery(location.displayTitle, story?.imageUrl, commonsPhotos);
+      activePhotoIndex = 0;
+
+      if (lightbox) {
+        lightbox.setPhotos(currentPhotos, activePhotoIndex);
+      }
+
       renderDestination(elements, location, story, currentPhotos, selectGalleryPhoto);
       setExplorerStatus(elements, `Showing live location details and photos for ${location.displayTitle}.`);
 
