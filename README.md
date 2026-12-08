@@ -5,11 +5,14 @@ A static landing page for **Atlas.ly** (*"Wander first. Worry never."*), a calm 
 ## Project Structure
 
 ```text
-WDA - Travel Explorer/
-├── index.html         # Page markup and sections
-├── style.css          # Layout, responsive styles, and typography
-├── atlasly-logo.png   # Brand logo
-└── alpine-lake.png    # Hero background image
+Travel-Explorer/
+├── index.html             # Page markup and sections
+├── style.css              # Layout, responsive styles, and typography
+├── script.js              # Interactive UI, live location & photo APIs, lightbox
+├── js.md                  # JavaScript & API guide
+└── assets/
+    ├── atlasly-logo.png   # Brand logo
+    └── alpine-lake.png    # Hero background & fallback image
 ```
 
 ## Features & Sections

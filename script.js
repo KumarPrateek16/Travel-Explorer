@@ -406,7 +406,7 @@ const SURPRISE_EXPLORER_PLACES = [
   "Hallstatt, Austria",
 ];
 
-const FALLBACK_IMAGE = "alpine-lake.png";
+const FALLBACK_IMAGE = "assets/alpine-lake.png";
 
 // keep track of latest search so slow replies dont overwrite newer ones
 let activeRequestId = 0;
