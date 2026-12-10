@@ -330,10 +330,25 @@
             </div>
           </article>
         </div>
+      <div class="rail-progress" aria-hidden="true">
+          <div class="rail-progress-bar" id="rail-progress-bar"></div>
+        </div>
         <div class="rail-controls" aria-label="Destination carousel controls">
-          <span>Scroll to wander</span>
-          <button class="rail-button rail-previous" type="button" aria-label="Previous destinations">←</button>
-          <button class="rail-button rail-next" type="button" aria-label="Next destinations">→</button>
+          <div class="rail-dots" id="rail-dots" role="tablist" aria-label="Choose a destination slide"></div>
+          <div class="rail-actions">
+            <span>Scroll to wander · <strong id="rail-counter">1 / 9</strong></span>
+            <button
+              class="rail-autoplay"
+              id="rail-autoplay"
+              type="button"
+              aria-pressed="false"
+              aria-label="Toggle automatic slideshow"
+            >
+              ▶ Auto-wander
+            </button>
+            <button class="rail-button rail-previous" type="button" aria-label="Previous destinations">←</button>
+            <button class="rail-button rail-next" type="button" aria-label="Next destinations">→</button>
+          </div>
         </div>
       </section>
 

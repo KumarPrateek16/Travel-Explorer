@@ -278,10 +278,202 @@ destinationModal?.addEventListener("close", () => {
   modalCard?.classList.remove("is-entering", "is-leaving");
   document.body.classList.remove("modal-open");
 });
-
 const destinationRail = document.querySelector(".place-grid");
 const filterButtons = document.querySelectorAll("[data-filter]");
 const destinationCards = document.querySelectorAll(".place-card[data-region]");
+const railPreviousBtn = document.querySelector(".rail-previous");
+const railNextBtn = document.querySelector(".rail-next");
+const railCounter = document.getElementById("rail-counter");
+const railDotsContainer = document.getElementById("rail-dots");
+const railAutoplayBtn = document.getElementById("rail-autoplay");
+const railProgressBar = document.getElementById("rail-progress-bar");
+
+let autoplayTimer = null;
+let isAutoplaying = false;
+
+function getVisibleCards() {
+  return [...destinationCards].filter((card) => !card.hidden);
+}
+
+function getCurrentSlideIndex(visibleCards) {
+  if (!destinationRail || visibleCards.length === 0) return 0;
+  const maxScroll = Math.max(0, destinationRail.scrollWidth - destinationRail.clientWidth);
+  if (maxScroll <= 5) return 0;
+  if (destinationRail.scrollLeft >= maxScroll - 5) return visibleCards.length - 1;
+
+  const cardStep = (visibleCards[0]?.getBoundingClientRect().width ?? 360) + 18;
+  return Math.min(
+    visibleCards.length - 1,
+    Math.max(0, Math.round(destinationRail.scrollLeft / cardStep)),
+  );
+}
+
+function renderRailDots() {
+  if (!railDotsContainer) return;
+  const visibleCards = getVisibleCards();
+  railDotsContainer.innerHTML = "";
+
+  visibleCards.forEach((card, index) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = index === 0 ? "rail-dot is-active" : "rail-dot";
+    const placeName = card.dataset.place || `Slide ${index + 1}`;
+    dot.setAttribute("aria-label", `Go to ${placeName}`);
+    dot.addEventListener("click", () => {
+      stopAutoplay();
+      destinationRail?.scrollTo({
+        left: card.offsetLeft - destinationRail.offsetLeft,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    });
+    railDotsContainer.appendChild(dot);
+  });
+}
+
+function updateRailControls() {
+  if (!destinationRail) return;
+  const visibleCards = getVisibleCards();
+  const total = visibleCards.length;
+
+  if (total === 0) {
+    if (railCounter) railCounter.textContent = "0 / 0";
+    if (railProgressBar) railProgressBar.style.width = "0%";
+    if (railPreviousBtn) railPreviousBtn.disabled = true;
+    if (railNextBtn) railNextBtn.disabled = true;
+    return;
+  }
+
+  const activeIndex = getCurrentSlideIndex(visibleCards);
+  const maxScroll = Math.max(0, destinationRail.scrollWidth - destinationRail.clientWidth);
+
+  if (railCounter) {
+    railCounter.textContent = `${activeIndex + 1} / ${total}`;
+  }
+
+  if (railProgressBar) {
+    const ratio = maxScroll > 0 ? destinationRail.scrollLeft / maxScroll : 1;
+    const minPercent = Math.round((1 / total) * 100);
+    const fillPercent = Math.min(100, Math.max(minPercent, Math.round(minPercent + ratio * (100 - minPercent))));
+    railProgressBar.style.width = `${fillPercent}%`;
+  }
+
+  const dots = railDotsContainer?.querySelectorAll(".rail-dot") ?? [];
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle("is-active", idx === activeIndex);
+  });
+
+  if (railPreviousBtn) {
+    railPreviousBtn.disabled = destinationRail.scrollLeft <= 5;
+  }
+  if (railNextBtn) {
+    railNextBtn.disabled = destinationRail.scrollLeft >= maxScroll - 5;
+  }
+}
+
+function scrollDestinations(direction, wrapAround = false) {
+  if (!destinationRail) return;
+  const visibleCards = getVisibleCards();
+  if (visibleCards.length === 0) return;
+
+  const maxScroll = Math.max(0, destinationRail.scrollWidth - destinationRail.clientWidth);
+
+  if (wrapAround && direction > 0 && destinationRail.scrollLeft >= maxScroll - 5) {
+    destinationRail.scrollTo({
+      left: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+    return;
+  }
+
+  const distance = (visibleCards[0]?.getBoundingClientRect().width ?? 360) + 18;
+  destinationRail.scrollBy({
+    left: distance * direction,
+    behavior: prefersReducedMotion ? "auto" : "smooth",
+  });
+}
+
+function stopAutoplay() {
+  isAutoplaying = false;
+  window.clearInterval(autoplayTimer);
+  autoplayTimer = null;
+  if (railAutoplayBtn) {
+    railAutoplayBtn.setAttribute("aria-pressed", "false");
+    railAutoplayBtn.textContent = "▶ Auto-wander";
+  }
+}
+
+function startAutoplay() {
+  if (prefersReducedMotion) return;
+  isAutoplaying = true;
+  if (railAutoplayBtn) {
+    railAutoplayBtn.setAttribute("aria-pressed", "true");
+    railAutoplayBtn.textContent = "❚❚ Pause";
+  }
+  window.clearInterval(autoplayTimer);
+  autoplayTimer = window.setInterval(() => {
+    scrollDestinations(1, true);
+  }, 3200);
+}
+
+railAutoplayBtn?.addEventListener("click", () => {
+  if (isAutoplaying) {
+    stopAutoplay();
+  } else {
+    startAutoplay();
+  }
+});
+
+if (destinationRail) {
+  let isMouseDown = false;
+  let startX = 0;
+  let initialScrollLeft = 0;
+  let hasDragged = false;
+
+  destinationRail.addEventListener("mousedown", (event) => {
+    if (event.button !== 0) return;
+    isMouseDown = true;
+    hasDragged = false;
+    startX = event.pageX - destinationRail.offsetLeft;
+    initialScrollLeft = destinationRail.scrollLeft;
+    destinationRail.classList.add("is-dragging");
+  });
+
+  window.addEventListener("mousemove", (event) => {
+    if (!isMouseDown) return;
+    const x = event.pageX - destinationRail.offsetLeft;
+    const walk = (x - startX) * 1.4;
+    if (Math.abs(walk) > 6) {
+      hasDragged = true;
+      stopAutoplay();
+    }
+    destinationRail.scrollLeft = initialScrollLeft - walk;
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!isMouseDown) return;
+    isMouseDown = false;
+    destinationRail.classList.remove("is-dragging");
+  });
+
+  destinationRail.addEventListener(
+    "click",
+    (event) => {
+      if (hasDragged) {
+        event.stopPropagation();
+        hasDragged = false;
+      }
+    },
+    true,
+  );
+}
+
+destinationRail?.addEventListener("mouseenter", () => {
+  if (isAutoplaying) window.clearInterval(autoplayTimer);
+});
+
+destinationRail?.addEventListener("mouseleave", () => {
+  if (isAutoplaying) startAutoplay();
+});
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -296,19 +488,39 @@ filterButtons.forEach((button) => {
     });
 
     destinationRail?.scrollTo({ left: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    renderRailDots();
+    updateRailControls();
   });
 });
 
-function scrollDestinations(direction) {
-  if (!destinationRail) return;
-  const card = destinationRail.querySelector(".place-card");
-  const distance = (card?.getBoundingClientRect().width ?? 360) + 18;
-  destinationRail.scrollBy({ left: distance * direction, behavior: "smooth" });
-}
+railPreviousBtn?.addEventListener("click", () => {
+  stopAutoplay();
+  scrollDestinations(-1);
+});
 
-document.querySelector(".rail-previous")?.addEventListener("click", () => scrollDestinations(-1));
-document.querySelector(".rail-next")?.addEventListener("click", () => scrollDestinations(1));
+railNextBtn?.addEventListener("click", () => {
+  stopAutoplay();
+  scrollDestinations(1);
+});
 
+destinationRail?.addEventListener("keydown", (event) => {
+  if (event.target !== destinationRail) return;
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    stopAutoplay();
+    scrollDestinations(1);
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    stopAutoplay();
+    scrollDestinations(-1);
+  }
+});
+
+destinationRail?.addEventListener("scroll", updateRailControls, { passive: true });
+window.addEventListener("resize", updateRailControls);
+
+renderRailDots();
+updateRailControls();
 const statistics = document.querySelectorAll("[data-count]");
 
 function showFinalStatistic(statistic) {
