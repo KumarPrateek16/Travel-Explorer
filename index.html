@@ -9,6 +9,7 @@
     />
     <title>Atlas.ly — Wander first. Worry never.</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="saved-store.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body id="top">
@@ -33,14 +34,26 @@
 
       <nav id="primary-navigation" aria-label="Primary navigation">
         <a href="#explore">Explore</a>
+        <a href="map.html">World Map</a>
+        <a class="nav-link-saved" href="saved.html">Saved <span class="nav-badge" id="saved-nav-count">0</span></a>
         <a href="#features">Why Atlas.ly</a>
-        <a href="#stories">Stories</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="header-actions">
-        <button class="theme-toggle" type="button" aria-pressed="false">
-          <span class="theme-indicator" aria-hidden="true"></span>
-          <span class="theme-label">Dark</span>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to Navy Dark mode"
+          title="Switch to Navy Dark mode"
+        >
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
         </button>
         <a class="header-cta" href="#explore">Start wandering</a>
       </div>
@@ -163,6 +176,10 @@
             </p>
 
             <div class="result-links">
+              <button class="save-btn" type="button" id="save-place-btn" aria-pressed="false">
+                <span aria-hidden="true">☆</span>
+                <span>Save place</span>
+              </button>
               <a
                 class="text-link"
                 id="result-wiki-link"
@@ -377,7 +394,13 @@
                 <dd class="modal-highlight"></dd>
               </div>
             </dl>
-            <p class="modal-note">A little inspiration, never an itinerary.</p>
+            <div class="modal-actions-row">
+              <p class="modal-note">A little inspiration, never an itinerary.</p>
+              <button class="save-btn" type="button" id="modal-save-btn" aria-pressed="false">
+                <span aria-hidden="true">☆</span>
+                <span>Save place</span>
+              </button>
+            </div>
           </div>
         </div>
       </dialog>
@@ -479,8 +502,9 @@
       </a>
       <div class="footer-links">
         <a href="#explore">Explore</a>
+        <a href="map.html">World Map</a>
+        <a href="saved.html">Saved</a>
         <a href="#features">About</a>
-        <a href="#stories">Stories</a>
         <a href="#faq">FAQ</a>
       </div>
       <p>College project · Made for curious minds.</p>

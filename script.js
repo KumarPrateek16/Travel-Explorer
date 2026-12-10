@@ -20,7 +20,6 @@ window.addEventListener("pageshow", resetToHero);
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#primary-navigation");
 const themeToggle = document.querySelector(".theme-toggle");
-const themeLabel = themeToggle?.querySelector(".theme-label");
 
 function getSavedTheme() {
   try {
@@ -31,10 +30,16 @@ function getSavedTheme() {
 }
 
 function applyTheme(theme) {
+  if (window.AtlasStore?.applyThemeChoice) {
+    window.AtlasStore.applyThemeChoice(theme, themeToggle);
+    return;
+  }
+  const isDark = theme === "dark";
+  const nextLabel = isDark ? "Switch to Forest Light mode" : "Switch to Navy Dark mode";
   document.documentElement.dataset.theme = theme;
-  themeToggle?.setAttribute("aria-pressed", String(theme === "dark"));
-  themeToggle?.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
-  if (themeLabel) themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+  themeToggle?.setAttribute("aria-pressed", String(isDark));
+  themeToggle?.setAttribute("aria-label", nextLabel);
+  themeToggle?.setAttribute("title", nextLabel);
 }
 
 const savedTheme = getSavedTheme();
@@ -53,6 +58,12 @@ themeToggle?.addEventListener("click", () => {
     localStorage.setItem("atlas-theme", theme);
   } catch {
     // The selected theme still applies when storage is unavailable.
+  }
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === "atlas-theme" && (event.newValue === "light" || event.newValue === "dark")) {
+    applyTheme(event.newValue);
   }
 });
 
@@ -209,6 +220,8 @@ const destinationModal = document.querySelector("#destination-modal");
 const modalClose = destinationModal?.querySelector(".modal-close");
 const modalCard = destinationModal?.querySelector(".modal-card");
 const modalImage = destinationModal?.querySelector(".modal-image");
+const modalSaveBtn = document.getElementById("modal-save-btn");
+let activeModalDestination = null;
 let lastSurprise;
 let modalCloseTimer;
 
@@ -216,6 +229,7 @@ function openDestination(key) {
   const destination = destinations[key];
   if (!destination || !(destinationModal instanceof HTMLDialogElement)) return;
 
+  activeModalDestination = destination;
   window.clearTimeout(modalCloseTimer);
   modalCard?.classList.remove("is-leaving");
   modalCard?.classList.add("is-entering");
@@ -228,6 +242,13 @@ function openDestination(key) {
   destinationModal.querySelector(".modal-mood").textContent = destination.mood;
   destinationModal.querySelector(".modal-highlight").textContent = destination.highlight;
 
+  if (window.AtlasStore && modalSaveBtn) {
+    window.AtlasStore.updateSaveButtonState(
+      modalSaveBtn,
+      window.AtlasStore.isPlaceSaved(destination.title),
+    );
+  }
+
   document.body.classList.add("modal-open");
   destinationModal.showModal();
   modalImage.src = destination.image;
@@ -235,6 +256,21 @@ function openDestination(key) {
     requestAnimationFrame(() => modalCard?.classList.remove("is-entering"));
   });
 }
+
+modalSaveBtn?.addEventListener("click", () => {
+  if (!activeModalDestination || !window.AtlasStore) return;
+  const result = window.AtlasStore.toggleSavedPlace({
+    title: activeModalDestination.title,
+    region: activeModalDestination.region,
+    coords: activeModalDestination.coordinate,
+    extra: activeModalDestination.bestFor,
+    summary: activeModalDestination.description,
+    imageUrl: activeModalDestination.image,
+    imageAlt: activeModalDestination.imageAlt,
+    wikiUrl: `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(activeModalDestination.title)}`,
+  });
+  window.AtlasStore.updateSaveButtonState(modalSaveBtn, result.saved);
+});
 
 function closeDestination() {
   if (!(destinationModal instanceof HTMLDialogElement) || !destinationModal.open) return;
@@ -1152,7 +1188,43 @@ function initLiveExplorer() {
     summary: document.getElementById("result-summary"),
     wikiLink: document.getElementById("result-wiki-link"),
     mapLink: document.getElementById("result-map-link"),
+    saveBtn: document.getElementById("save-place-btn"),
   };
+
+  function syncResultSaveButton() {
+    if (!window.AtlasStore || !elements.saveBtn) return;
+    window.AtlasStore.updateSaveButtonState(
+      elements.saveBtn,
+      window.AtlasStore.isPlaceSaved(elements.title.textContent),
+    );
+  }
+
+  window.AtlasStore?.syncSavedNavBadge();
+  syncResultSaveButton();
+
+  elements.saveBtn?.addEventListener("click", () => {
+    if (!window.AtlasStore) return;
+    const activePhoto = currentPhotos[activePhotoIndex] || currentPhotos[0];
+    const result = window.AtlasStore.toggleSavedPlace({
+      title: elements.title.textContent,
+      region: elements.region.textContent,
+      coords: elements.coords.textContent,
+      extra: elements.extra.textContent,
+      summary: elements.summary.textContent,
+      imageUrl: activePhoto?.url || elements.image.getAttribute("src") || FALLBACK_IMAGE,
+      imageAlt: activePhoto?.alt || elements.image.alt,
+      wikiUrl: elements.wikiLink.href,
+      mapUrl: elements.mapLink.href,
+    });
+    window.AtlasStore.updateSaveButtonState(elements.saveBtn, result.saved);
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === "atlas-saved-places") {
+      window.AtlasStore?.syncSavedNavBadge();
+      syncResultSaveButton();
+    }
+  });
 
   const lightboxElements = {
     root: document.getElementById("photo-lightbox"),
@@ -1244,6 +1316,7 @@ function initLiveExplorer() {
       }
 
       renderDestination(elements, location, story, currentPhotos, selectGalleryPhoto);
+      syncResultSaveButton();
       setExplorerStatus(elements, `Showing live location details and photos for ${location.displayTitle}.`);
 
       if (shouldScroll) {

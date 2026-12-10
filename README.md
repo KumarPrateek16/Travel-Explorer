@@ -6,10 +6,14 @@ A static landing page for **Atlas.ly** (*"Wander first. Worry never."*), a calm 
 
 ```text
 Travel-Explorer/
-├── index.html             # Page markup and sections
-├── style.css              # Layout, responsive styles, and typography
-├── script.js              # Interactive UI, live location & photo APIs, lightbox
-├── js.md                  # JavaScript & API guide
+├── index.html             # Home landing page, destination carousel & live Explorer
+├── map.html               # Interactive Leaflet World Map & REST Countries guide
+├── saved.html             # Daydream Board for bookmarked places & personal notes
+├── style.css              # Shared Navy/Alabaster theme, dark mode & responsive layout
+├── saved-store.js         # Shared localStorage bookmark store & subpage header shell
+├── script.js              # Home UI, carousel, Geocoding/Wiki/Commons APIs & lightbox
+├── map.js                 # Map pins, click reverse-geocoding & country profile loader
+├── saved.js               # Saved places grid, region/text filters & note editing
 └── assets/
     ├── atlasly-logo.png   # Brand logo
     └── alpine-lake.png    # Hero background & fallback image
