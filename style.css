@@ -806,6 +806,14 @@ h2 em {
   scroll-snap-type: inline mandatory;
   scrollbar-color: var(--gold) transparent;
   scrollbar-width: thin;
+  cursor: grab;
+}
+
+.place-grid.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  user-select: none;
 }
 
 .place-grid::-webkit-scrollbar {
@@ -908,21 +916,103 @@ h2 em {
   transform: translateX(4px);
 }
 
-.rail-controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 15px;
+.rail-progress {
+  width: 100%;
+  height: 3px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
-.rail-controls > span {
+.rail-progress-bar {
+  width: 15%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold);
+  transition: width 160ms ease-out;
+}
+
+.rail-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.rail-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.rail-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  cursor: pointer;
+  transition: width 220ms ease, background 220ms ease;
+}
+
+.rail-dot:hover {
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.rail-dot.is-active {
+  width: 24px;
+  background: var(--gold);
+}
+
+.rail-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+
+.rail-actions > span {
   margin-right: 5px;
   color: var(--muted);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.rail-autoplay {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 10px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 180ms ease;
+}
+
+.rail-autoplay:hover {
+  border-color: var(--gold);
+}
+
+.rail-autoplay[aria-pressed="true"] {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--white);
+}
+
+[data-theme="dark"] .rail-autoplay[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--forest);
 }
 
 .rail-button {
@@ -937,11 +1027,17 @@ h2 em {
   transition: 180ms ease;
 }
 
-.rail-button:hover {
+.rail-button:hover:not(:disabled) {
   border-color: var(--gold);
   background: var(--gold);
   color: var(--forest);
   transform: translateY(-2px);
+}
+
+.rail-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .destination-modal {
