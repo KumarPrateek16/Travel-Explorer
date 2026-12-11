@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Create a smart packing checklist for your next adventure with Atlas.ly." />
+
+  <title>Smart Packing Assistant — Atlas.ly</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="planner.css" />
+
+  <script src="saved-store.js" defer></script>
+  <script src="planner.js" defer></script>
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <header class="site-header">
+
+    <a class="brand" href="index.html" aria-label="Atlas.ly home">
+      <span class="brand-mark">
+        <img src="assets/atlasly-logo.png" alt="" />
+      </span>
+      <span class="brand-copy">
+        <strong>atlas.ly</strong>
+        <small>Wander first. Worry never.</small>
+      </span>
+    </a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="primary-navigation"
+      aria-label="Open navigation"
+    >
+      <span></span><span></span>
+    </button>
+
+    <nav id="primary-navigation" aria-label="Primary navigation">
+      <a href="index.html#explore">Explore</a>
+      <a href="map.html">World Map</a>
+      <a href="saved.html">Saved</a>
+      <a class="nav-link-active" href="planner.html" aria-current="page">
+        Packing Assistant
+      </a>
+      <a href="index.html#features">Why Atlas.ly</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <button
+  class="theme-toggle"
+  type="button"
+  aria-pressed="false"
+  aria-label="Switch to Navy Dark mode"
+  title="Switch to Navy Dark mode">
+  
+    <svg class="theme-icon icon-moon" viewBox="0 0 24 24"
+    width="18" height="18" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+
+    <svg class="theme-icon icon-sun" viewBox="0 0 24 24"
+    width="18" height="18" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+  </button>
+
+      <a class="header-cta" href="index.html#explore">
+        Find places
+      </a>
+    </div>
+
+  </header>
+
+  <main class="packing-page">
+
+    <!-- Page introduction -->
+    <section class="subpage-hero packing-hero">
+      <div class="section">
+        <p class="eyebrow"><span></span> Travel preparation</p>
+
+        <h1>Pack smart.<br />
+          <em>Travel freely.</em>
+        </h1>
+
+        <p>
+          Every great journey starts with a little preparation.
+          Create your personalised packing list and never miss
+          an essential again.
+        </p>
+      </div>
+    </section>
+
+    <!-- Trip details -->
+    <section class="section packing-main">
+
+      <div class="packing-intro">
+        <p class="kicker">01 / Your journey</p>
+        <h2>Where are you <em>headed?</em></h2>
+        <p>Tell us a little about your upcoming trip.</p>
+      </div>
+
+      <form id="trip-form" class="packing-form">
+
+        <div class="packing-field">
+          <label for="destination">Destination</label>
+          <input
+            type="text"
+            id="destination"
+            placeholder="e.g. Manali, India"
+            required
+          />
+        </div>
+
+        <div class="packing-field">
+          <label for="duration">Trip duration (days)</label>
+          <input
+            type="number"
+            id="duration"
+            min="1"
+            max="30"
+            value="5"
+            required
+          />
+        </div>
+
+        <div class="packing-field">
+          <label for="travel-type">Travel type</label>
+          <select id="travel-type">
+            <option value="leisure">Leisure</option>
+            <option value="adventure">Adventure</option>
+            <option value="business">Business</option>
+            <option value="beach">Beach vacation</option>
+          </select>
+        </div>
+
+        <button class="button button-dark" type="submit">
+          Generate my packing list →
+        </button>
+
+      </form>
+
+      <!-- Weather -->
+      <section class="weather-panel" id="weather-panel" hidden>
+        <div>
+          <p class="kicker">Destination forecast</p>
+          <h3 id="weather-location">Weather in your destination</h3>
+          <p id="weather-status" aria-live="polite">
+            Fetching weather information...
+          </p>
+        </div>
+
+        <div class="weather-reading">
+          <span id="weather-icon">☀</span>
+          <strong id="weather-temperature">--°C</strong>
+          <span id="weather-description">Loading weather...</span>
+        </div>
+      </section>
+
+      <!-- Packing checklist -->
+      <section class="packing-results" id="packing-results" hidden>
+
+        <div class="packing-intro">
+          <p class="kicker">02 / Your essentials</p>
+          <h2>Your packing <em>checklist.</em></h2>
+          <p id="packing-destination"></p>
+        </div>
+
+        <!-- Progress -->
+        <div class="packing-progress-card">
+          <div class="progress-heading">
+            <div>
+              <span class="kicker">Packing progress</span>
+              <h3 id="progress-count">0 / 0 packed</h3>
+            </div>
+            <strong id="progress-percentage">0%</strong>
+          </div>
+
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Packing progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progress-bar"
+          >
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <p id="progress-message">Your journey starts here!</p>
+        </div>
+
+        <!-- Checklist categories -->
+        <div id="packing-categories"></div>
+
+        <!-- Add custom item -->
+        <div class="custom-item-card">
+          <p class="kicker">03 / Personal essentials</p>
+          <h3>Anything else to <em>pack?</em></h3>
+
+          <form id="custom-item-form">
+            <input
+              type="text"
+              id="custom-item"
+              placeholder="Add your own packing item..."
+              maxlength="80"
+              required
+            />
+
+            <select id="custom-category" aria-label="Item category">
+              <option value="Personal">Personal</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Toiletries">Toiletries</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Documents">Documents</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+
+            <button class="button button-dark" type="submit">
+              + Add item
+            </button>
+          </form>
+        </div>
+
+        <!-- Save and manage -->
+        <div class="packing-actions">
+          <button class="button button-gold" id="save-trip" type="button">
+            Save packing list
+          </button>
+
+          <button class="button button-outline" id="new-trip" type="button">
+            Create new list
+          </button>
+        </div>
+
+      </section>
+
+      <!-- Saved packing lists -->
+      <section class="saved-packing-section">
+        <div class="packing-intro">
+          <p class="kicker">04 / Your journeys</p>
+          <h2>Saved packing <em>lists.</em></h2>
+          <p>Your previous packing plans, all in one place.</p>
+        </div>
+
+        <div id="saved-packing-lists" class="saved-packing-grid">
+          <p class="packing-empty">Your saved lists will appear here.</p>
+        </div>
+      </section>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <a class="footer-brand" href="index.html">
+      <img src="assets/atlasly-logo.png" alt="" />
+      <div>
+        <strong>atlas.ly</strong>
+        <span>Wander first. Worry never.</span>
+      </div>
+    </a>
+
+    <div class="footer-links">
+      <a href="index.html#explore">Explore</a>
+      <a href="map.html">World Map</a>
+      <a href="saved.html">Saved</a>
+      <a href="planner.html">Packing Assistant</a>
+      <a href="index.html#features">About</a>
+    </div>
+
+    <p>College project · Made for curious minds.</p>
+  </footer>
+
+</body>
+</html>
