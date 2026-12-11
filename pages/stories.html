@@ -9,13 +9,13 @@
     />
     <title>Explorer Stories — Atlas.ly</title>
     <link rel="stylesheet" href="style.css" />
-    <script src="saved-store.js" defer></script>
-    <script src="stories.js" defer></script>
+    <script src="../script/saved-store.js" defer></script>
+    <script src="../script/stories.js" defer></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="Atlas.ly home">
-        <span class="brand-mark"><img src="assets/atlasly-logo.png" alt="" /></span>
+      <a class="brand" href="../index.html" aria-label="Atlas.ly home">
+        <span class="brand-mark"><img src="../assets/atlasly-logo.png" alt="" /></span>
         <span class="brand-copy">
           <strong>atlas.ly</strong>
           <small>Wander first. Worry never.</small>
@@ -33,15 +33,15 @@
       </button>
 
       <nav id="primary-navigation" aria-label="Primary navigation">
-        <a href="index.html#explore">Explore</a>
+        <a href="../index.html#explore">Explore</a>
         <a href="map.html">World Map</a>
         <a class="nav-link-saved" href="saved.html">
           Saved <span class="nav-badge" id="saved-nav-count">0</span>
         </a>
-        <a href="index.html#features">Why Atlas.ly</a>
-        <a class="nav-link-active" href="stories.html" aria-current="page">Stories</a>
+        <a href="../index.html#features">Why Atlas.ly</a>
         <a href="planner.html">Packing Assistant</a>
-        <a href="index.html#faq">FAQ</a>
+        <a class="nav-link-active" href="stories.html" aria-current="page">Stories</a>
+        <a href="../index.html#faq">FAQ</a>
       </nav>
 
       <div class="header-actions">
@@ -154,7 +154,8 @@
         </form>
       </section>
 
-      <h2 style="font-size: clamp(28px, 3vw, 40px);">Recent <em>stories</em></h2>
+      <div class="saved-toolbar">
+        <h2 style="font-size: clamp(28px, 3vw, 40px);">Recent <em>stories</em></h2>
 
         <input
           id="story-search"
@@ -175,18 +176,18 @@
     </main>
 
     <footer>
-      <a class="footer-brand" href="index.html" aria-label="Atlas.ly home">
-        <img src="assets/atlasly-logo.png" alt="" />
+      <a class="footer-brand" href="../index.html" aria-label="Atlas.ly home">
+        <img src="../assets/atlasly-logo.png" alt="" />
         <div><strong>atlas.ly</strong><span>Wander first. Worry never.</span></div>
       </a>
       <div class="footer-links">
-        <a href="index.html#explore">Explore</a>
+        <a href="../index.html#explore">Explore</a>
         <a href="map.html">World Map</a>
         <a href="saved.html">Saved</a>
-        <a href="index.html#features">About</a>
-        <a href="stories.html">Stories</a>
+        <a href="../index.html#features">About</a>
         <a href="planner.html">Packing Assistant</a>
-        <a href="index.html#faq">FAQ</a>
+        <a href="stories.html">Stories</a>
+        <a href="../index.html#faq">FAQ</a>
       </div>
       <p>College project · Made for curious minds.</p>
     </footer>

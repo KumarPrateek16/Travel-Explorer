@@ -54,13 +54,14 @@ function initSavedPage() {
       const mediaWrap = document.createElement("div");
       mediaWrap.className = "saved-card-media";
 
+      const fallbackUrl = window.AtlasStore.getAssetPath("alpine-lake.png");
       const img = document.createElement("img");
-      img.src = place.imageUrl || "assets/alpine-lake.png";
+      img.src = window.AtlasStore.resolveAssetUrl(place.imageUrl);
       img.alt = place.imageAlt || place.title;
       img.loading = "lazy";
       img.onerror = () => {
         img.onerror = null;
-        img.src = "assets/alpine-lake.png";
+        img.src = fallbackUrl;
       };
       mediaWrap.appendChild(img);
 

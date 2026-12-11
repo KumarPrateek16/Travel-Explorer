@@ -435,7 +435,7 @@
   color: var(--ink);
 }
 
-[data-theme="dark"] .trip-planner-card,
+[data-theme="dark"] .packing-form,
 [data-theme="dark"] .weather-panel,
 [data-theme="dark"] .packing-progress-card,
 [data-theme="dark"] .packing-category,

@@ -1,7 +1,7 @@
 // explorer stories & photo reviews backed by localStorage with canvas image compression
 
 const STORIES_STORAGE_KEY = "atlas-explorer-stories";
-const STORIES_FALLBACK_IMAGE = "assets/alpine-lake.png";
+const STORIES_FALLBACK_IMAGE = "../assets/alpine-lake.png";
 const MAX_STORY_PHOTOS = 4;
 
 const INITIAL_STORIES = [

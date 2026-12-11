@@ -28,7 +28,7 @@ const RANDOM_COUNTRIES = [
 ];
 
 const WORLD_COUNTRIES_URL = "https://cdn.jsdelivr.net/npm/world-countries@5/countries.json";
-const MAP_FALLBACK_IMAGE = "assets/alpine-lake.png";
+const MAP_FALLBACK_IMAGE = "../assets/alpine-lake.png";
 
 let cachedCountriesList = null;
 let activeMapRequestId = 0;

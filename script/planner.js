@@ -35,6 +35,11 @@ const savedPackingLists = document.getElementById("saved-packing-lists");
 
 // Initialize shared Atlas.ly theme and navigation
 window.AtlasStore?.initSubpageShell();
+window.addEventListener("storage", (event) => {
+  if (event.key === "atlas-saved-places") {
+    window.AtlasStore?.syncSavedNavBadge();
+  }
+});
 
 
 // Application data

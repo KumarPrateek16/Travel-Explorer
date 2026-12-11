@@ -137,9 +137,17 @@ section[id] {
 
 nav {
   display: flex;
-  gap: 34px;
+  gap: 22px;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 1120px) and (min-width: 901px) {
+  nav {
+    gap: 14px;
+    font-size: 12px;
+  }
 }
 
 nav a {

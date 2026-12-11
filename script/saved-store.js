@@ -3,6 +3,25 @@
 const SAVED_PLACES_KEY = "atlas-saved-places";
 const THEME_STORAGE_KEY = "atlas-theme";
 
+function isInPagesDir() {
+  return typeof window !== "undefined" && window.location?.pathname?.includes("/pages/");
+}
+
+function getAssetPath(filename) {
+  const clean = String(filename || "").replace(/^(\.\.\/)+/, "").replace(/^assets\//, "");
+  return isInPagesDir() ? `../assets/${clean}` : `assets/${clean}`;
+}
+
+function resolveAssetUrl(url) {
+  if (!url) return getAssetPath("alpine-lake.png");
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  const clean = url.replace(/^(\.\.\/)+/, "");
+  if (clean.startsWith("assets/")) {
+    return isInPagesDir() ? `../${clean}` : clean;
+  }
+  return url;
+}
+
 function normalizePlaceId(title) {
   return String(title || "")
     .trim()
@@ -65,6 +84,8 @@ function toggleSavedPlace(placeData) {
     return { saved: false, places: next };
   }
 
+  const normalizedImage = (placeData.imageUrl || "assets/alpine-lake.png").replace(/^(\.\.\/)+/, "");
+
   const entry = {
     id,
     title: placeData.title || "Untitled place",
@@ -73,7 +94,7 @@ function toggleSavedPlace(placeData) {
     coords: placeData.coords || "",
     extra: placeData.extra || "",
     summary: placeData.summary || "",
-    imageUrl: placeData.imageUrl || "assets/alpine-lake.png",
+    imageUrl: normalizedImage,
     imageAlt: placeData.imageAlt || placeData.title || "Destination photo",
     wikiUrl: placeData.wikiUrl || "",
     mapUrl: placeData.mapUrl || "",
@@ -197,6 +218,8 @@ function initSubpageShell() {
 if (typeof window !== "undefined") {
   window.AtlasStore = {
     normalizePlaceId,
+    getAssetPath,
+    resolveAssetUrl,
     getSavedPlaces,
     isPlaceSaved,
     toggleSavedPlace,
