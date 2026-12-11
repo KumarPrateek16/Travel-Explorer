@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Read and share travel experiences and photos on Atlas.ly."
+    />
+    <title>Explorer Stories — Atlas.ly</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="saved-store.js" defer></script>
+    <script src="stories.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Atlas.ly home">
+        <span class="brand-mark"><img src="assets/atlasly-logo.png" alt="" /></span>
+        <span class="brand-copy">
+          <strong>atlas.ly</strong>
+          <small>Wander first. Worry never.</small>
+        </span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Open navigation"
+      >
+        <span></span><span></span>
+      </button>
+
+      <nav id="primary-navigation" aria-label="Primary navigation">
+        <a href="index.html#explore">Explore</a>
+        <a href="map.html">World Map</a>
+        <a class="nav-link-saved" href="saved.html">
+          Saved <span class="nav-badge" id="saved-nav-count">0</span>
+        </a>
+        <a href="index.html#features">Why Atlas.ly</a>
+        <a class="nav-link-active" href="stories.html" aria-current="page">Stories</a>
+        <a href="planner.html">Packing Assistant</a>
+        <a href="index.html#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to Navy Dark mode"
+          title="Switch to Navy Dark mode"
+        >
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <a class="header-cta" href="#write-story">Share a story</a>
+      </div>
+    </header>
+
+    <section class="subpage-hero">
+      <div class="section">
+        <p class="eyebrow"><span></span>Community Postcards</p>
+        <h1>Notes from the <em>road.</em></h1>
+        <p>
+          Share a quiet morning, a favorite street corner, or snapshots from somewhere you&rsquo;ve
+          wandered. Stored right in your browser&mdash;no account required.
+        </p>
+      </div>
+    </section>
+
+    <main class="section subpage-main">
+      <section class="explorer-panel" id="write-story" aria-labelledby="story-form-title">
+        <p class="kicker" style="margin-bottom: 6px;">Postcard &amp; Review</p>
+        <h2 id="story-form-title" style="font-size: clamp(26px, 3vw, 36px); margin-bottom: 18px;">
+          Share your experience
+        </h2>
+
+        <form id="story-form" class="story-form">
+          <div class="story-form-row">
+            <div class="story-field">
+              <label for="story-name">Your name</label>
+              <input
+                id="story-name"
+                type="text"
+                placeholder="e.g., Maya R."
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="story-field">
+              <label for="story-place">Destination</label>
+              <input
+                id="story-place"
+                type="text"
+                placeholder="e.g., Kyoto, Japan"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="story-field">
+              <label for="story-rating">Rating</label>
+              <select id="story-rating" aria-label="Experience rating">
+                <option value="5">★★★★★ (5/5 · Unforgettable)</option>
+                <option value="4">★★★★☆ (4/5 · Wonderful)</option>
+                <option value="3">★★★☆☆ (3/5 · Worth a visit)</option>
+                <option value="2">★★☆☆☆ (2/5 · Okay)</option>
+                <option value="1">★☆☆☆☆ (1/5 · Skip)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="story-field" style="margin-top: 14px;">
+            <label for="story-text">Your experience</label>
+            <textarea
+              id="story-text"
+              class="saved-note-input"
+              rows="4"
+              placeholder="What did it feel like to be there? Any quiet corners, seasons, or favorite moments?"
+              required
+            ></textarea>
+          </div>
+
+          <div class="story-upload-row">
+            <div class="story-upload-controls">
+              <label class="button button-outline" for="story-photos" style="min-height: 42px; padding: 0 18px;">
+                + Add photos
+              </label>
+              <input
+                id="story-photos"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                class="sr-only"
+              />
+              <span id="photo-count-hint" class="story-hint">Up to 4 photos · JPEG, PNG, or WebP</span>
+            </div>
+
+            <button class="button button-gold" type="submit" id="publish-story-btn">
+              Publish story
+            </button>
+          </div>
+
+          <div id="photo-preview-strip" class="photo-preview-strip" hidden></div>
+          <p class="explorer-status" id="story-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <h2 style="font-size: clamp(28px, 3vw, 40px);">Recent <em>stories</em></h2>
+
+        <input
+          id="story-search"
+          type="search"
+          placeholder="Search place, explorer, or note..."
+          aria-label="Filter stories by place, explorer, or text"
+          style="min-height: 40px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; background: var(--cream); color: var(--ink); font: 500 13px/1 'DM Sans', sans-serif;"
+        />
+      </div>
+
+      <div class="saved-grid" id="stories-grid" aria-live="polite"></div>
+
+      <section class="saved-empty" id="stories-empty" hidden>
+        <p class="kicker">No matching stories</p>
+        <h2>Nothing matches that filter yet.</h2>
+        <p>Try clearing your search, or write a new postcard above.</p>
+      </section>
+    </main>
+
+    <footer>
+      <a class="footer-brand" href="index.html" aria-label="Atlas.ly home">
+        <img src="assets/atlasly-logo.png" alt="" />
+        <div><strong>atlas.ly</strong><span>Wander first. Worry never.</span></div>
+      </a>
+      <div class="footer-links">
+        <a href="index.html#explore">Explore</a>
+        <a href="map.html">World Map</a>
+        <a href="saved.html">Saved</a>
+        <a href="index.html#features">About</a>
+        <a href="stories.html">Stories</a>
+        <a href="planner.html">Packing Assistant</a>
+        <a href="index.html#faq">FAQ</a>
+      </div>
+      <p>College project · Made for curious minds.</p>
+    </footer>
+  </body>
+</html>
